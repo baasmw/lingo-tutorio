@@ -2,6 +2,7 @@ import os
 
 from langchain_openai import ChatOpenAI
 from pydantic import BaseModel, Field
+from jinja2 import Template
 
 
 class Exercise(BaseModel):
@@ -9,11 +10,11 @@ class Exercise(BaseModel):
     task: str = Field(description="An instruction in English for what to say in Dutch.")
 
 
-EXERCISE_PROMPT = """Create one short role-play for an intermediate learner practicing Dutch.
+EXERCISE_PROMPT = Template("""Create one short role-play for an intermediate learner practicing Dutch.
 Use the learner's topic to choose a realistic everyday situation.
-Write the scenario and task in English. Make the learner speak first in Dutch.
+Write the scenario and task in {{ feedback_language }}. 
 Give them a concrete, simple goal and any facts they need for their turn.
-Use fictional or self-contained details. Don't include any sample answer."""
+Use fictional or self-contained details. Don't include any sample answer.""".strip())
 
 
 def generate_exercise(topic: str) -> Exercise:
@@ -23,7 +24,13 @@ def generate_exercise(topic: str) -> Exercise:
         max_retries=0,
     )
     generator = model.with_structured_output(Exercise)
-    exercise = generator.invoke([("system", EXERCISE_PROMPT), ("human", topic)])
+
+    system_prompt = EXERCISE_PROMPT.render(feedback_language="English")
+
+    exercise = generator.invoke([
+            ("system", system_prompt), 
+            ("human", topic)
+        ])
     if not isinstance(exercise, Exercise) or not (
         exercise.scenario.strip() and exercise.task.strip()
     ):

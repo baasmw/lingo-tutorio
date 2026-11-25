@@ -3,6 +3,7 @@ import os
 from langchain_openai import ChatOpenAI
 from pydantic import BaseModel, Field
 from jinja2 import Template
+from langsmith import traceable, get_current_run_tree
 
 
 class Exercise(BaseModel):
@@ -16,7 +17,7 @@ Write the scenario and task in {{ feedback_language }}.
 Give them a concrete, simple goal and any facts they need for their turn.
 Use fictional or self-contained details. Don't include any sample answer.""".strip())
 
-
+@traceable(name="generate_exercise", run_type="chain")
 def generate_exercise(topic: str) -> Exercise:
     model = ChatOpenAI(
         model=os.getenv("OPENAI_MODEL", "gpt-5.4-mini"),

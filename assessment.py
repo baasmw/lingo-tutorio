@@ -4,6 +4,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 from langchain_openai import ChatOpenAI
 from jinja2 import Template
+from langsmith import traceable, get_current_run_tree
 
 from exercises import Exercise
 
@@ -21,7 +22,7 @@ Return null for language_feedback when there’s no issue worth correcting.
 If the user's response brings the point across, the goal is considered achieved.
 Respond in {{ feedback_language }}.""".strip())
 
-
+@traceable(name="assess_answer", run_type="chain")
 def assess_answer(exercise: Exercise, answer: str) -> Assessment:
 	model = ChatOpenAI(
 		model=os.getenv("OPENAI_MODEL", "gpt-5.4-mini"),

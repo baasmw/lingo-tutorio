@@ -4,7 +4,7 @@ import streamlit as st
 from dotenv import load_dotenv
 from openai import APIError
 
-from assessment import assess_answer
+from conversation import TurnResult, respond_to_turn
 from exercises import generate_exercise
 
 
@@ -33,8 +33,8 @@ def main() -> None:
             else:
                 # Reset the previous attempt only after the new exercise is ready.
                 st.session_state.exercise = exercise
-                st.session_state.pop("answer", None)
-                st.session_state.pop("assessment", None)
+                st.session_state.turns = []
+                st.session_state.pop("answer_0", None)
 
     exercise = st.session_state.get("exercise")
     if exercise is None:
@@ -45,29 +45,37 @@ def main() -> None:
     st.subheader("Your task")
     st.write(exercise.task)
 
+    turns: list[tuple[str, TurnResult]] = st.session_state.get("turns", [])
+    for index, (learner_message, result) in enumerate(turns):
+        with st.chat_message("user"):
+            st.write(learner_message)
+            assessment = result.assessment
+            label = "Task status" if index == 0 else "Turn status"
+            st.caption(f"{label}: {assessment.task_status.replace('_', ' ')}")
+            st.write(assessment.task_feedback)
+            if assessment.language_feedback:
+                st.markdown("**Language feedback**")
+                st.write(assessment.language_feedback)
+        with st.chat_message("assistant"):
+            st.write(result.reply)
+
     with st.form("answer_form"):
-        answer = st.text_area("Your answer in Dutch", key="answer")
-        submit = st.form_submit_button("Get feedback")
+        answer = st.text_area("Your message in Dutch", key=f"answer_{len(turns)}")
+        submit = st.form_submit_button("Send")
 
     if submit:
-        st.session_state.pop("assessment", None)
         if not answer.strip():
-            st.warning("Enter an answer in Dutch to get feedback.")
+            st.warning("Enter a message in Dutch to continue.")
         else:
+            history = [(message, result.reply) for message, result in turns]
             try:
-                with st.spinner("Assessing your answer..."):
-                    st.session_state.assessment = assess_answer(exercise, answer.strip())
+                with st.spinner("Preparing your feedback and reply..."):
+                    result = respond_to_turn(exercise, history, answer.strip())
             except (APIError, ValueError):
-                st.error("Couldn't assess your answer. Try submitting it again.")
-
-    assessment = st.session_state.get("assessment")
-    if assessment is not None:
-        st.subheader("Feedback")
-        st.write(f"Task status: {assessment.task_status.replace('_', ' ')}")
-        st.write(assessment.task_feedback)
-        if assessment.language_feedback:
-            st.markdown("**Language feedback**")
-            st.write(assessment.language_feedback)
+                st.error("Couldn't complete this turn. Try sending your message again.")
+            else:
+                st.session_state.turns = [*turns, (answer.strip(), result)]
+                st.rerun()
 
 
 if __name__ == "__main__":

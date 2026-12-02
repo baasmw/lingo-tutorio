@@ -14,10 +14,10 @@ class Assessment(BaseModel):
 	language_feedback: str | None
 
 
-ASSESSMENT_PROMPT = Template("""Check out the response from the user role-playing to learn Dutch.
-The user gave a topic and the agent created a scenario. The user responded in Dutch, and your
+ASSESSMENT_PROMPT = Template("""Check out the response from the user role-playing to learn {{ target_language }}.
+The user gave a topic and the agent created a scenario. The user responded in {{ target_language }}, and your
 task is to judge the response by goal attained, and by its grammar separately. If there's a
-grammatical issue worth addressing, mention this, but do keep in mind this is a non-native Dutch speaker.
+grammatical issue worth addressing, mention this, but do keep in mind this is a learner of {{ target_language }}.
 Return null for language_feedback when there’s no issue worth correcting.
 If the user's response brings the point across, the goal is considered achieved.
 Respond in {{ feedback_language }}.""".strip())
@@ -30,7 +30,9 @@ def assess_answer(exercise: Exercise, answer: str) -> Assessment:
 		max_retries=0,
 	)
 	assessing_agent = model.with_structured_output(Assessment)
-	system_prompt = ASSESSMENT_PROMPT.render(feedback_language="English")
+	system_prompt = ASSESSMENT_PROMPT.render(
+		feedback_language="English", target_language=exercise.target_language
+	)
 
 	result = assessing_agent.invoke([
 		("system", system_prompt),

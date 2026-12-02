@@ -1,5 +1,6 @@
 """Run the labeled conversation cases and print results for manual review."""
 
+import argparse
 import json
 import os
 from pathlib import Path
@@ -9,23 +10,32 @@ from openai import APIError
 
 from assessment import Assessment
 from conversation import respond_to_turn
-from exercises import Exercise
+from exercises import PRACTICE_LANGUAGES, Exercise
 
 
 CASES_PATH = Path(__file__).with_name("conversation_cases.json")
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--language", choices=PRACTICE_LANGUAGES, default="Dutch")
+    args = parser.parse_args()
+
     load_dotenv()
     if not os.getenv("OPENAI_API_KEY"):
         print("Set OPENAI_API_KEY in .env to run the conversation evaluation.")
         return 2
 
-    cases = json.loads(CASES_PATH.read_text(encoding="utf-8"))
+    cases = [
+        case
+        for case in json.loads(CASES_PATH.read_text(encoding="utf-8"))
+        if case["exercise"].get("target_language", "Dutch") == args.language
+    ]
     status_matches = 0
     issue_matches = 0
     errors = 0
 
+    print(f"Practice language: {args.language}")
     print(f"Model: {os.getenv('OPENAI_MODEL', 'gpt-5.4-mini')}")
     for case in cases:
         exercise = Exercise.model_validate(case["exercise"])
@@ -57,7 +67,7 @@ def main() -> int:
         print(f"  Task feedback: {assessment.task_feedback}")
         print(f"  Language feedback: {assessment.language_feedback or 'None'}")
         print(f"  Expected language issue: {expected_issue}")
-        print(f"  Dutch reply: {result.reply}")
+        print(f"  {exercise.target_language} reply: {result.reply}")
         print(f"  Review notes: {expected['notes']}")
 
     completed = len(cases) - errors

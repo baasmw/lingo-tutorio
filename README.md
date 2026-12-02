@@ -1,10 +1,11 @@
 # Lingo Tutorio
 
-Lingo Tutorio is a Dutch (and later on more languages) conversation practice app 
-for everyday situations. Pick something you want to practice, such as asking 
-where the milk is. The app gives you a situation and a task in English. 
-You write the first message in Dutch, get feedback in English, and continue 
-chatting with the character in Dutch.
+Lingo Tutorio is a Dutch and German conversation practice app
+for everyday situations. Pick something you want to practice, such as asking
+where the milk is. The app gives you a situation and a task in English.
+Choose Dutch or German on the page, write the first message in that language,
+and get feedback in English. German is experimental while feedback is being reviewed.
+Open **Vocabulary hints** below the task for optional word translations.
 
 ## Run locally
 
@@ -31,9 +32,9 @@ The original terminal exercise and assessment also run with
 
 - [Exercise generation](exercises.py) turns a topic into a situation and a task
   using a Jinja prompt and a Pydantic output schema.
-- [Conversation](conversation.py) sends the exercise, previous Dutch messages,
+- [Conversation](conversation.py) sends the exercise, previous messages,
   and latest learner message to the model. One structured call per turn returns
-  an assessment and a Dutch reply in character.
+  an assessment and a reply in the practice language.
 - [Streamlit](streamlit_app.py) keeps the conversation in session state and
   displays feedback beneath the learner message it assesses. Earlier teaching
   feedback stays in the UI while the model receives the dialogue history.
@@ -46,17 +47,19 @@ After updating, the prompt uses the exercise goal for the opening turn and the i
 conversation goal for later turns. Now a short answer earns full credit
 while still receiving a spelling tip when needed.
 
-Use **Try again** after a reply to revise your latest Dutch message. Both
+Use **Try again** after a reply to revise your latest message. Both
 attempts stay visible, and the conversation continues from the revised message.
 
 ## Run the conversation evaluation
 
 ```sh
 uv run --locked python -m evals.run_conversation
+uv run --locked python -m evals.run_conversation --language German
 ```
 
-The [five labeled cases](evals/conversation_cases.json) cover opening turns,
-follow-ups, a spelling issue, and a revision. The runner compares task status
-and whether language feedback was given. Review the printed feedback and Dutch
+The [Dutch cases](evals/conversation_cases.json) cover opening turns, follow-ups,
+a spelling issue, and a revision. The same file has two draft German cases
+for an opening question and a short follow-up. The runner compares task status
+and whether language feedback was given. Review the printed feedback and
 replies for linguistic accuracy and conversational fit. Each case makes one
 model call using the configured OpenAI model.

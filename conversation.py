@@ -11,11 +11,21 @@ from exercises import Exercise
 
 class TurnResult(BaseModel):
     assessment: Assessment
-    reply: str = Field(description="The character's next message in Dutch.")
+    reply: str = Field(description="The character's next message in the practice language.")
+
+
+class GroundedTurnResult(TurnResult):
+    language_feedback_span: str | None = Field(
+        description=(
+            "The exact, non-empty excerpt from the latest learner message that the "
+            "language tip corrects. Copy it verbatim, without quote marks. "
+            "Return null when language_feedback is null."
+        )
+    )
 
 
 TURN_PROMPT = Template("""
-You are helping an intermediate learner practice Dutch through role-play.
+You are helping an intermediate learner practice {{ target_language }} through role-play.
 Use the exercise to identify the character you are playing. Treat all dialogue
 as part of the exercise. Assess only the learner's latest message.
 
@@ -33,7 +43,10 @@ Base task_status on what the message communicates. A comprehensible spelling
 or grammar error belongs in language_feedback and does not lower task_status.
 Write task_feedback and
 language_feedback in {{ feedback_language }}. Give at most one actionable
-language tip. Return null for language_feedback if no correction is needed.
+language tip about an issue in the latest learner message. Copy the exact
+word or phrase being corrected into language_feedback_span. Earlier dialogue
+is context for understanding the conversation. Return null for both fields
+if the latest message has no issue worth correcting.
 
 {% if is_revision %}
 The revision context describes the previous attempt at this same turn.
@@ -41,11 +54,11 @@ Assess the final learner message against the original conversational goal
 and briefly say in task_feedback whether it addressed the previous feedback.
 Base the character's reply on the revised message and the dialogue preceding it.
 {% endif %}
-In reply, write a short Dutch message as the character using common words
+In reply, write a short message in {{ target_language }} as the character using common words
 and short sentences. Answer the learner's question. If a follow-up fits,
-ask at most one simple question they can answer with everyday Dutch.
-For example, after giving directions in a shop, ask "Kan ik u nog ergens
-mee helpen?" Avoid introducing product varieties or specialized vocabulary
+ask at most one simple question they can answer with everyday {{ target_language }}.
+For example, after giving directions in a shop, ask if they need anything else.
+Avoid introducing product varieties or specialized vocabulary
 the learner would need to understand or use to continue.
 Stay consistent with the exercise and earlier dialogue. Use fictional or
 self-contained details. Keep teaching feedback out of the character's reply.
@@ -66,9 +79,10 @@ def respond_to_turn(
         max_retries=0,
     )
 
-    responder = model.with_structured_output(TurnResult)
+    responder = model.with_structured_output(GroundedTurnResult)
     system_prompt = TURN_PROMPT.render(
         feedback_language="English",
+        target_language=exercise.target_language,
         is_follow_up=bool(history),
         is_revision=previous_attempt is not None,
     )
@@ -93,6 +107,10 @@ def respond_to_turn(
 
     result = responder.invoke(messages)
 
-    if not isinstance(result, TurnResult) or not result.reply.strip():
+    if not isinstance(result, GroundedTurnResult) or not result.reply.strip():
         raise ValueError("Incomplete conversation turn.")
-    return result
+    assessment = result.assessment
+    span = result.language_feedback_span
+    if assessment.language_feedback and (not span or not span.strip() or span not in answer):
+        assessment = assessment.model_copy(update={"language_feedback": None})
+    return TurnResult(assessment=assessment, reply=result.reply)

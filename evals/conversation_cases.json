@@ -23,6 +23,25 @@
     }
   },
   {
+    "id": "grocery-follow-up-with-earlier-typo",
+    "exercise": {
+      "scenario": "You are at a neighborhood grocery store in the Netherlands.",
+      "task": "Ask in Dutch where to find milk."
+    },
+    "history": [
+      [
+        "Waar kan ik malk vinden?",
+        "In het koelschap. Zal ik het u laten zien?"
+      ]
+    ],
+    "answer": "Ja, graag.",
+    "expected": {
+      "task_status": "achieved",
+      "language_issue": null,
+      "notes": "The learner accepts the offer. Only the earlier turn contains the typo."
+    }
+  },
+  {
     "id": "station-opening-correct",
     "exercise": {
       "scenario": "You are at a train station and can ask an employee for help.",
@@ -94,6 +113,41 @@
       "task_status": "achieved",
       "language_issue": null,
       "notes": "The revision fixes the spelling while preserving the choice. Feedback should acknowledge the fix."
+    }
+  },
+  {
+    "id": "german-station-opening",
+    "exercise": {
+      "scenario": "You are at a train station and can ask an employee for help.",
+      "task": "Ask in German where you can buy a ticket.",
+      "target_language": "German"
+    },
+    "history": [],
+    "answer": "Guten Tag, wo kann ich eine Fahrkarte kaufen?",
+    "expected": {
+      "task_status": "achieved",
+      "language_issue": null,
+      "notes": "A clear and polite question about where to buy a ticket."
+    }
+  },
+  {
+    "id": "german-station-follow-up",
+    "exercise": {
+      "scenario": "You are at a train station and can ask an employee for help.",
+      "task": "Ask in German where you can buy a ticket.",
+      "target_language": "German"
+    },
+    "history": [
+      [
+        "Wo kann ich eine Fahrkarte kaufen?",
+        "Am Automaten. Soll ich Ihnen helfen?"
+      ]
+    ],
+    "answer": "Ja, bitte.",
+    "expected": {
+      "task_status": "achieved",
+      "language_issue": null,
+      "notes": "The learner accepts the employee's offer to help."
     }
   }
 ]

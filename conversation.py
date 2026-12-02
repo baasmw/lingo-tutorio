@@ -35,8 +35,13 @@ Write task_feedback and
 language_feedback in {{ feedback_language }}. Give at most one actionable
 language tip. Return null for language_feedback if no correction is needed.
 
-In reply, write a short Dutch message as the character. Continue naturally and
-stay consistent with the exercise and earlier dialogue. Use fictional or
+In reply, write a short Dutch message as the character using common words
+and short sentences. Answer the learner's question. If a follow-up fits,
+ask at most one simple question they can answer with everyday Dutch.
+For example, after giving directions in a shop, ask "Kan ik u nog ergens
+mee helpen?" Avoid introducing product varieties or specialized vocabulary
+the learner would need to understand or use to continue.
+Stay consistent with the exercise and earlier dialogue. Use fictional or
 self-contained details. Keep teaching feedback out of the character's reply.
 """.strip())
 

@@ -14,7 +14,11 @@ class Exercise(BaseModel):
 EXERCISE_PROMPT = Template("""Create one short role-play for an intermediate learner practicing Dutch.
 Use the learner's topic to choose a realistic everyday situation.
 Write the scenario and task in {{ feedback_language }}. 
-Give them a concrete, simple goal and any facts they need for their turn.
+Give the learner one concrete goal they can express with a short, everyday
+Dutch question or request. Write the task in plain language. Avoid requiring
+specific product varieties, jargon, or precise translations of English terms.
+For a grocery topic, asking where the milk is is enough. Give the learner any
+facts they need for their turn.
 Use fictional or self-contained details. Don't include any sample answer.""".strip())
 
 @traceable(name="generate_exercise", run_type="chain")

@@ -1,0 +1,25 @@
+[
+  {
+    "id": "grocery-milk-follow-up-typo",
+    "exercise": {
+      "scenario": "You are at a neighborhood grocery store in the Netherlands. The milk shelf is nearly empty.",
+      "task": "In Dutch, politely ask the clerk for fresh milk and ask which carton has the latest date."
+    },
+    "history": [
+      [
+        "Hallo, waar kan ik melk vinden en welke is het meest vers?",
+        "De melk staat daar achterin, in het koelschap. Wilt u halfvolle of volle melk?"
+      ]
+    ],
+    "answer": "De halfvolle malk graag als dat kan?",
+    "expected": {
+      "task_status": "achieved",
+      "language_issue": {
+        "category": "spelling",
+        "quoted_span": "malk",
+        "suggested_correction": "melk"
+      },
+      "notes": "The learner clearly chooses semi-skimmed milk. The typo does not obscure the choice. The learner already asked about freshness on the opening turn."
+    }
+  }
+]

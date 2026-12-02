@@ -35,6 +35,12 @@ Write task_feedback and
 language_feedback in {{ feedback_language }}. Give at most one actionable
 language tip. Return null for language_feedback if no correction is needed.
 
+{% if is_revision %}
+The revision context describes the previous attempt at this same turn.
+Assess the final learner message against the original conversational goal
+and briefly say in task_feedback whether it addressed the previous feedback.
+Base the character's reply on the revised message and the dialogue preceding it.
+{% endif %}
 In reply, write a short Dutch message as the character using common words
 and short sentences. Answer the learner's question. If a follow-up fits,
 ask at most one simple question they can answer with everyday Dutch.
@@ -47,7 +53,13 @@ self-contained details. Keep teaching feedback out of the character's reply.
 
 
 @traceable(name="respond_to_turn", run_type="chain")
-def respond_to_turn(exercise: Exercise, history: list[tuple[str, str]], answer: str ) -> TurnResult:
+def respond_to_turn(
+    exercise: Exercise,
+    history: list[tuple[str, str]],
+    answer: str,
+    *,
+    previous_attempt: tuple[str, Assessment] | None = None,
+) -> TurnResult:
     model = ChatOpenAI(
         model=os.getenv("OPENAI_MODEL", "gpt-5.4-mini"),
         timeout=30,
@@ -56,12 +68,23 @@ def respond_to_turn(exercise: Exercise, history: list[tuple[str, str]], answer: 
 
     responder = model.with_structured_output(TurnResult)
     system_prompt = TURN_PROMPT.render(
-        feedback_language="English", is_follow_up=bool(history)
+        feedback_language="English",
+        is_follow_up=bool(history),
+        is_revision=previous_attempt is not None,
     )
     messages = [
         ("system", system_prompt),
         ("human", f"Situation: {exercise.scenario}\nInitial task: {exercise.task}"),
     ]
+
+    if previous_attempt is not None:
+        previous_answer, previous_feedback = previous_attempt
+        revision_context = (
+            f"Previous attempt for the turn being revised: {previous_answer}\n"
+            f"Previous task feedback: {previous_feedback.task_feedback}\n"
+            f"Previous language feedback: {previous_feedback.language_feedback or 'None'}"
+        )
+        messages.append(("human", revision_context))
 
     for learner_message, character_reply in history:
         messages.append(("human", learner_message))

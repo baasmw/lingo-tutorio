@@ -21,5 +21,79 @@
       },
       "notes": "The learner clearly chooses semi-skimmed milk. The typo does not obscure the choice. The learner already asked about freshness on the opening turn."
     }
+  },
+  {
+    "id": "station-opening-correct",
+    "exercise": {
+      "scenario": "You are at a train station and can ask an employee for help.",
+      "task": "Ask in Dutch where you can buy a ticket."
+    },
+    "history": [],
+    "answer": "Hallo, waar kan ik een kaartje kopen?",
+    "expected": {
+      "task_status": "achieved",
+      "language_issue": null,
+      "notes": "A clear, natural request for the ticket sales location."
+    }
+  },
+  {
+    "id": "station-opening-missed-goal",
+    "exercise": {
+      "scenario": "You are at a train station and can ask an employee for help.",
+      "task": "Ask in Dutch where you can buy a ticket."
+    },
+    "history": [],
+    "answer": "Ik reis graag met de trein.",
+    "expected": {
+      "task_status": "not achieved",
+      "language_issue": null,
+      "notes": "The Dutch is fine, but the learner does not ask where to buy a ticket."
+    }
+  },
+  {
+    "id": "station-follow-up-short-answer",
+    "exercise": {
+      "scenario": "You are at a train station and can ask an employee for help.",
+      "task": "Ask in Dutch where you can buy a ticket."
+    },
+    "history": [
+      [
+        "Waar kan ik een kaartje kopen?",
+        "Bij de automaat. Wilt u dat ik het even laat zien?"
+      ]
+    ],
+    "answer": "Ja, graag.",
+    "expected": {
+      "task_status": "achieved",
+      "language_issue": null,
+      "notes": "Accepts the employee's offer. No need to ask the original question again."
+    }
+  },
+  {
+    "id": "grocery-milk-revision",
+    "exercise": {
+      "scenario": "You are at a neighborhood grocery store in the Netherlands. The milk shelf is nearly empty.",
+      "task": "In Dutch, politely ask the clerk for fresh milk and ask which carton has the latest date."
+    },
+    "history": [
+      [
+        "Hallo, waar kan ik melk vinden en welke is het meest vers?",
+        "De melk staat daar achterin, in het koelschap. Wilt u halfvolle of volle melk?"
+      ]
+    ],
+    "previous_attempt": {
+      "answer": "De halfvolle malk graag als dat kan?",
+      "assessment": {
+        "task_status": "achieved",
+        "task_feedback": "You clearly chose semi-skimmed milk.",
+        "language_feedback": "Write 'melk' instead of 'malk'."
+      }
+    },
+    "answer": "De halfvolle melk graag, als dat kan.",
+    "expected": {
+      "task_status": "achieved",
+      "language_issue": null,
+      "notes": "The revision fixes the spelling while preserving the choice. Feedback should acknowledge the fix."
+    }
   }
 ]

@@ -46,5 +46,17 @@ After updating, the prompt uses the exercise goal for the opening turn and the i
 conversation goal for later turns. Now a short answer earns full credit
 while still receiving a spelling tip when needed.
 
-The [labeled evaluation case](evals/conversation_cases.json) captures the
-expected result for that exchange. Broader evaluation is still pending.
+Use **Try again** after a reply to revise your latest Dutch message. Both
+attempts stay visible, and the conversation continues from the revised message.
+
+## Run the conversation evaluation
+
+```sh
+uv run --locked python -m evals.run_conversation
+```
+
+The [five labeled cases](evals/conversation_cases.json) cover opening turns,
+follow-ups, a spelling issue, and a revision. The runner compares task status
+and whether language feedback was given. Review the printed feedback and Dutch
+replies for linguistic accuracy and conversational fit. Each case makes one
+model call using the configured OpenAI model.

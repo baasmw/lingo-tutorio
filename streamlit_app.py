@@ -34,6 +34,8 @@ def main() -> None:
                 # Reset the previous attempt only after the new exercise is ready.
                 st.session_state.exercise = exercise
                 st.session_state.turns = []
+                st.session_state.previous_attempts = {}
+                st.session_state.revising = False
                 st.session_state.pop("answer_0", None)
 
     exercise = st.session_state.get("exercise")
@@ -46,8 +48,20 @@ def main() -> None:
     st.write(exercise.task)
 
     turns: list[tuple[str, TurnResult]] = st.session_state.get("turns", [])
+    previous_attempts: dict[int, list[tuple[str, TurnResult]]] = (
+        st.session_state.get("previous_attempts", {})
+    )
     for index, (learner_message, result) in enumerate(turns):
+        for earlier_message, earlier_result in previous_attempts.get(index, []):
+            with st.chat_message("user"):
+                st.caption("Previous attempt")
+                st.write(earlier_message)
+                st.write(earlier_result.assessment.task_feedback)
+                if earlier_result.assessment.language_feedback:
+                    st.write(earlier_result.assessment.language_feedback)
         with st.chat_message("user"):
+            if index in previous_attempts:
+                st.caption("Revised message")
             st.write(learner_message)
             assessment = result.assessment
             label = "Task status" if index == 0 else "Turn status"
@@ -58,6 +72,48 @@ def main() -> None:
                 st.write(assessment.language_feedback)
         with st.chat_message("assistant"):
             st.write(result.reply)
+
+    if turns and not st.session_state.get("revising"):
+        if st.button("Try again"):
+            st.session_state.revising = True
+            st.rerun()
+    elif st.session_state.get("revising") and st.button("Cancel revision"):
+        st.session_state.revising = False
+        st.rerun()
+
+    if st.session_state.get("revising"):
+        index = len(turns) - 1
+        previous_message, previous_result = turns[index]
+        earlier = previous_attempts.get(index, [])
+        with st.form("revision_form"):
+            revised = st.text_area(
+                "Revise your message in Dutch",
+                value=previous_message,
+                key=f"revision_{index}_{len(earlier)}",
+            ).strip()
+            revise = st.form_submit_button("Check revision")
+        if revise:
+            if not revised or revised == previous_message:
+                st.warning("Change your message before submitting the revision.")
+            else:
+                history = [(message, result.reply) for message, result in turns[:-1]]
+                try:
+                    with st.spinner("Checking your revision..."):
+                        result = respond_to_turn(
+                            exercise,
+                            history,
+                            revised,
+                            previous_attempt=(previous_message, previous_result.assessment),
+                        )
+                except (APIError, ValueError):
+                    st.error("Couldn't check your revision. Try submitting it again.")
+                else:
+                    previous_attempts[index] = [*earlier, turns[index]]
+                    st.session_state.previous_attempts = previous_attempts
+                    st.session_state.turns = [*turns[:-1], (revised, result)]
+                    st.session_state.revising = False
+                    st.rerun()
+        return
 
     with st.form("answer_form"):
         answer = st.text_area("Your message in Dutch", key=f"answer_{len(turns)}")
